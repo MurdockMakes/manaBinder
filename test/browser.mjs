@@ -27,6 +27,15 @@ const server = createServer(
 await new Promise((r) => server.listen(4199, "127.0.0.1", r));
 const browser = await chromium.launch({ headless: true });
 const errors = [];
+
+async function clickTradeAction(page, name) {
+  const button = page.getByRole("button", { name, exact: true });
+  await button.waitFor();
+  // Loading the inbox can still be marking notifications as read.
+  await page.locator('body[aria-busy="false"]').waitFor({ state: "attached" });
+  await button.click();
+}
+
 try {
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
@@ -150,10 +159,10 @@ try {
       "Trade request sent.",
   );
   await bpage.locator('[data-view="historyView"]').click();
-  await bpage.getByRole("button", { name: "accept", exact: true }).click();
-  await bpage.getByRole("button", { name: "Confirm physical handoff" }).click();
+  await clickTradeAction(bpage, "accept");
+  await clickTradeAction(bpage, "Confirm physical handoff");
   await page.locator('[data-view="historyView"]').click();
-  await page.getByRole("button", { name: "Confirm physical handoff" }).click();
+  await clickTradeAction(page, "Confirm physical handoff");
   await page.waitForFunction(() =>
     document.querySelector("#tradeHistory").textContent.includes("completed"),
   );
