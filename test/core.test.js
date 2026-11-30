@@ -115,3 +115,70 @@ test("provider batches, retries and retains unknown finishes", async () => {
   assert.deepEqual(sizes, [75, 75, 1]);
   assert.equal(values.get("0:foil"), null);
 });
+test("funding ledger totals yearly costs, fees and coverage", async () => {
+  const { summarizeFunding, loadFunding } = await import("../src/funding.js");
+  const ledger = {
+    currency: "USD",
+    updatedAt: "2027-03-01",
+    period: { start: "2027-01-01", end: "2027-12-31" },
+    costs: [
+      {
+        name: "Server",
+        provider: "Host",
+        amountCents: 800,
+        interval: "month",
+        estimate: false,
+      },
+      {
+        name: "Domain",
+        provider: "Registrar",
+        amountCents: 1500,
+        interval: "year",
+        estimate: true,
+      },
+    ],
+    contributions: [
+      {
+        date: "2027-01-15",
+        source: "Donations",
+        amountCents: 5000,
+        feesCents: 200,
+      },
+      { date: "2027-02-15", source: "Store sponsor", amountCents: 3000 },
+    ],
+  };
+  const summary = summarizeFunding(ledger);
+  assert.equal(summary.neededCents, 11100);
+  assert.equal(summary.grossCents, 8000);
+  assert.equal(summary.feesCents, 200);
+  assert.equal(summary.receivedCents, 7800);
+  assert.equal(summary.remainingCents, 3300);
+  assert.equal(summary.percentCovered, 70);
+  assert.equal(summary.contributions[0].date, "2027-02-15");
+  ledger.contributions.push({
+    date: "2027-03-01",
+    source: "Donations",
+    amountCents: 10000,
+  });
+  assert.equal(summarizeFunding(ledger).surplusCents, 6700);
+  for (const broken of [
+    { ...ledger, costs: [{ ...ledger.costs[0], amountCents: -1 }] },
+    { ...ledger, costs: [{ ...ledger.costs[0], interval: "week" }] },
+    {
+      ...ledger,
+      contributions: [{ date: "2026-12-31", source: "Early", amountCents: 1 }],
+    },
+    {
+      ...ledger,
+      contributions: [
+        { date: "2027-01-02", source: "Fees", amountCents: 1, feesCents: 2 },
+      ],
+    },
+  ])
+    assert.throws(
+      () => summarizeFunding(broken),
+      (e) => e.status === 503,
+    );
+  const shipped = await loadFunding();
+  assert.ok(shipped.neededCents > 0);
+});

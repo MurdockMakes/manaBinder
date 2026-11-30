@@ -1,12 +1,39 @@
+# Dependencies
 node_modules/
+
+# Secrets and local config (.env.example is the only committed template)
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+.git-credentials
+
+# Database backups and exports (scripts/backup.mjs writes encrypted dumps)
+*.enc
+*.dump
+*.sql.gz
 data/db.json
 data/*.previous
 data/*.tmp
+
+# Local runtime output (dev mail, embedded Postgres, import scratch files)
 work/
+
+# Test and coverage output
 test-results/
 playwright-report/
+blob-report/
 coverage/
+
+# Logs
 *.log
+npm-debug.log*
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

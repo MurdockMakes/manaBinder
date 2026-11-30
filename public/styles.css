@@ -28,7 +28,14 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
 }
 
 button,
@@ -230,6 +237,72 @@ h3 {
   align-items: start;
 }
 
+.funding-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.funding-progress {
+  width: 100%;
+  height: 18px;
+  accent-color: var(--success);
+}
+
+.funding-summary {
+  font-weight: 600;
+}
+
+.funding-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.funding-totals div {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  padding: 8px 10px;
+}
+
+.funding-totals dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.funding-totals dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.funding-table-wrap {
+  overflow-x: auto;
+}
+
+.funding-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.funding-table th,
+.funding-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.funding-table th {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 .store-layout {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
@@ -281,7 +354,10 @@ h3 {
 
 .collection-controls {
   display: grid;
-  grid-template-columns: minmax(180px, 1.15fr) minmax(220px, 1.55fr) minmax(140px, 0.8fr) minmax(92px, 0.55fr);
+  grid-template-columns: minmax(180px, 1.15fr) minmax(220px, 1.55fr) minmax(
+      140px,
+      0.8fr
+    ) minmax(92px, 0.55fr);
   gap: 10px;
   align-items: end;
   margin-bottom: 14px;

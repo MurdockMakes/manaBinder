@@ -32,6 +32,9 @@
           <button class="tab" data-view="historyView" type="button">
             Trade inbox
           </button>
+          <button class="tab" data-view="fundingView" type="button">
+            Running costs
+          </button>
         </nav>
       </header>
 
@@ -400,13 +403,80 @@
         <section id="historyView" class="view">
           <h2>Trade inbox</h2>
           <p>
-            Accepting reserves cards until the request expires, seven days after creation. Both users confirm physical
-            handoff before ownership transfers. Cancellation or expiry releases
-            the reservation.
+            Accepting reserves cards until the request expires, seven days after
+            creation. Both users confirm physical handoff before ownership
+            transfers. Cancellation or expiry releases the reservation.
           </p>
           <span id="notificationCount" role="status"></span
           ><button id="refreshHistory" type="button">Refresh trades</button>
           <div id="tradeHistory" class="stack"></div>
+        </section>
+
+        <section id="fundingView" class="view">
+          <div class="section-heading">
+            <div>
+              <h2>Keep ManaBinder running</h2>
+              <p>
+                What the site costs to run this year, and what supporters have
+                covered so far.
+              </p>
+            </div>
+          </div>
+          <div class="funding-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <h2>This year</h2>
+                <span id="fundingPeriod" class="chip"></span>
+              </div>
+              <progress
+                id="fundingProgress"
+                class="funding-progress"
+                max="100"
+                value="0"
+              ></progress>
+              <p id="fundingSummary" class="funding-summary"></p>
+              <dl id="fundingTotals" class="funding-totals"></dl>
+              <p id="fundingNote" class="meta"></p>
+              <p id="fundingSource" class="meta"></p>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Yearly costs</h2>
+                <span id="fundingNeeded" class="chip"></span>
+              </div>
+              <div class="funding-table-wrap">
+                <table class="funding-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Item</th>
+                      <th scope="col">Billed</th>
+                      <th scope="col">Per year</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fundingCosts"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Contributions received</h2>
+                <span id="fundingReceived" class="chip mana-green"></span>
+              </div>
+              <div class="funding-table-wrap">
+                <table class="funding-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Amount</th>
+                      <th scope="col">Fees</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fundingContributions"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
         </section>
       </main>
     </div>

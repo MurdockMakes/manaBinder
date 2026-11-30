@@ -6,7 +6,7 @@ export function config(env = process.env) {
     env.SESSION_SECRET || (!production ? randomBytes(32).toString("hex") : "");
   if (
     production &&
-    (secret.length < 43 || /dev-only|replace|example/i.test(secret))
+    (secret.length < 43 || /dev-only|replace|example|\$\(/i.test(secret))
   )
     throw Error("Strong SESSION_SECRET required");
   const url = new URL(origin);

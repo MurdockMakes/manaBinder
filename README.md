@@ -1,5 +1,4 @@
 # ManaBinder
-
 A Magic: The Gathering binder and local trading app using Node.js and PostgreSQL. 
 
 Manabinder is a web app primarily for organizing your Magic Collections, and sharing a trade binder all while connecting with new people at game store you may not have been to before! The binder will contain information about the printing, finish (foil/non-foil), and quantity available. There is also a private collection and wanted list separate from the public binder!
@@ -11,17 +10,20 @@ This project is under active development and currently is not publicly hosted. T
 ## Dependencies
   Node.js >= 22.23.2 <23 
   npm for installing dependencies
-  PostgresSql: the included Compose config uses PostgresSQL 18.4
+  PostgreSQL: the included Compose config uses PostgreSQL 18.4
   Docker with Compose Make running the local database easy, also there for larger deployments 
   Git for cloning the repository
 ## Local Development 
-  Clone the repository and install dependencies: 
-    (git clone cd npm ci that whole thing -- will flesh out later) 
-  Create local config from the example 
-
-  To start the postgresSql container: 
-    docker compose up -d db
-    **Need to also show how to run the migration scripts
+```sh
+git clone https://github.com/MurdockMakes/manaBinder.git
+cd manaBinder
+npm ci
+cp .env.example .env   # then paste a generated SESSION_SECRET into .env
+docker compose up -d db
+set -a; . ./.env; set +a
+npm run db:migrate
+npm start              # http://127.0.0.1:4174
+```
 
         
 ## Use Instructions:
@@ -30,7 +32,7 @@ This project is under active development and currently is not publicly hosted. T
   
   Upload you magic the gathering collection 
 
-  Prepare trade binder: expose which cards you want others trading for while keeping your full collection private (this is for saftey) 
+  Prepare trade binder: expose which cards you want others trading for while keeping your full collection private (this is for safety)
 
 *The following features are in development and not yet done, but are part of the MVP 
   
@@ -64,7 +66,7 @@ The app architecture keeps catalog info, binders, private collections, wanted li
 
 ### External Data integrations
 
-  Scryfall: Card cataloug import and pricing data workflows
+  Scryfall: Card catalog import and pricing data workflows
   WPN Play network store data: local game store import 
   AMQP/Prometheus: supports infrastructure and dependencies present in the project 
 
@@ -72,6 +74,6 @@ The app architecture keeps catalog info, binders, private collections, wanted li
 ### Contributing 
 Don't! 
 
-Lisence: 
+License:
 Currently Unlicensed
 

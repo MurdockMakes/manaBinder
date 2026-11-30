@@ -8,7 +8,7 @@ COPY --chown=node:node services ./services
 COPY --chown=node:node public ./public
 COPY --chown=node:node scripts ./scripts
 COPY --chown=node:node migrations ./migrations
-COPY --chown=node:node data/cards.scryfall.json data/stores.massachusetts.json ./data/
+COPY --chown=node:node data/cards.scryfall.json data/stores.massachusetts.json data/funding.json ./data/
 RUN mkdir -p /mail && chown node:node /mail
 USER node
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4174

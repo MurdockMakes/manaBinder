@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { loadFunding } from "./funding.js";
 import { transaction } from "./db.js";
 import {
   HttpError,
@@ -167,6 +168,10 @@ export function createApp({
           cards: catalog.cards.slice(0, 60).map((c) => catalog.publicCard(c)),
           stores: catalog.stores,
         });
+        return;
+      }
+      if (path === "/api/funding" && method === "GET") {
+        json(200, await loadFunding());
         return;
       }
       if (path === "/api/cards" && method === "GET") {
@@ -586,12 +591,10 @@ export function createApp({
             stores: catalog.stores.filter((store) =>
               storesByUser.get(u.id).has(store.id),
             ),
-            binder: itemsByUser
-              .get(u.id)
-              .map((i) => ({
-                ...catalog.item(i),
-                wantedMatch: wantIds.has(i.card_id),
-              })),
+            binder: itemsByUser.get(u.id).map((i) => ({
+              ...catalog.item(i),
+              wantedMatch: wantIds.has(i.card_id),
+            })),
           });
         json(200, {
           binders,

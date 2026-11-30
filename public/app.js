@@ -93,6 +93,16 @@ function bindElements() {
     "binderResults",
     "tradeDraft",
     "tradeQuoteBadge",
+    "fundingPeriod",
+    "fundingProgress",
+    "fundingSummary",
+    "fundingTotals",
+    "fundingNote",
+    "fundingSource",
+    "fundingNeeded",
+    "fundingCosts",
+    "fundingReceived",
+    "fundingContributions",
   ].forEach((id) => {
     els[id] = document.getElementById(id);
   });
@@ -736,9 +746,13 @@ async function quoteTrade() {
     session = state.sessionVersion;
   const message = document.getElementById("tradeQuoteMessage");
   const sendButton = document.getElementById("sendTradeButton");
-  if (!state.tradeDraft.requestedItemIds.length || !state.tradeDraft.offeredItemIds.length) {
+  if (
+    !state.tradeDraft.requestedItemIds.length ||
+    !state.tradeDraft.offeredItemIds.length
+  ) {
     els.tradeQuoteBadge.textContent = "Choose cards on both sides";
-    if (message) message.textContent = "Choose cards on both sides to check fairness.";
+    if (message)
+      message.textContent = "Choose cards on both sides to check fairness.";
     return;
   }
   try {
@@ -778,12 +792,71 @@ async function sendTrade() {
 
 function activateView(viewId) {
   if (viewId === "historyView") loadHistory().catch(showError);
+  if (viewId === "fundingView") loadFunding().catch(showError);
   document.querySelectorAll(".view").forEach((view) => {
     view.classList.toggle("is-active", view.id === viewId);
   });
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.classList.toggle("is-active", tab.dataset.view === viewId);
   });
+}
+
+async function loadFunding() {
+  renderFunding(await api("/api/funding"));
+}
+
+function renderFunding(funding) {
+  const money = (cents) =>
+    new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: funding.currency,
+    }).format(cents / 100);
+  els.fundingPeriod.textContent = `${funding.period.start} to ${funding.period.end}`;
+  els.fundingProgress.value = Math.min(100, funding.percentCovered);
+  els.fundingProgress.textContent = `${funding.percentCovered}%`;
+  els.fundingSummary.textContent = funding.surplusCents
+    ? `Fully covered, with ${money(funding.surplusCents)} carried into next year.`
+    : `${funding.percentCovered}% covered: ${money(funding.receivedCents)} of ${money(funding.neededCents)}. ${money(funding.remainingCents)} still needed.`;
+  els.fundingTotals.innerHTML = [
+    ["Needed this year", funding.neededCents],
+    ["Contributed", funding.grossCents],
+    ["Payment fees", funding.feesCents],
+    ["Received after fees", funding.receivedCents],
+  ]
+    .map(
+      ([label, cents]) =>
+        `<div><dt>${label}</dt><dd>${escapeHtml(money(cents))}</dd></div>`,
+    )
+    .join("");
+  els.fundingNote.textContent = funding.note || "";
+  els.fundingSource.innerHTML = funding.sourceUrl
+    ? `Last updated ${escapeHtml(funding.updatedAt)}. Every change to these numbers is public in the <a href="${escapeHtml(funding.sourceUrl)}" target="_blank" rel="noopener">ledger history</a>.`
+    : `Last updated ${escapeHtml(funding.updatedAt)}.`;
+  els.fundingNeeded.textContent = `${money(funding.neededCents)} / year`;
+  els.fundingCosts.innerHTML = funding.costs
+    .map(
+      (cost) => `
+        <tr>
+          <td><strong>${escapeHtml(cost.name)}</strong><p class="meta">${escapeHtml(cost.provider)}${cost.estimate ? " · estimate" : ""}</p></td>
+          <td>${escapeHtml(money(cost.amountCents))} / ${cost.interval}</td>
+          <td>${escapeHtml(money(cost.yearlyCents))}</td>
+        </tr>`,
+    )
+    .join("");
+  els.fundingReceived.textContent = money(funding.receivedCents);
+  els.fundingContributions.innerHTML = funding.contributions.length
+    ? funding.contributions
+        .map(
+          (row) => `
+            <tr>
+              <td>${escapeHtml(row.date)}</td>
+              <td>${escapeHtml(row.source)}</td>
+              <td>${escapeHtml(money(row.amountCents))}</td>
+              <td>${escapeHtml(money(row.feesCents))}</td>
+            </tr>`,
+        )
+        .join("")
+    : `<tr><td colspan="4" class="meta">No contributions recorded yet this year.</td></tr>`;
 }
 
 function requireLogin() {
@@ -901,12 +974,19 @@ function guardAction(event) {
 }
 const originalApi = api;
 api = async function (path, options = {}) {
-  const mutation = options.method && options.method !== "GET" && path !== "/api/trades/quote";
-  if (mutation) { pendingAction++; document.body.setAttribute("aria-busy", "true"); }
+  const mutation =
+    options.method && options.method !== "GET" && path !== "/api/trades/quote";
+  if (mutation) {
+    pendingAction++;
+    document.body.setAttribute("aria-busy", "true");
+  }
   try {
     return await originalApi(path, options);
   } finally {
-    if (mutation) { pendingAction--; document.body.setAttribute("aria-busy", String(pendingAction > 0)); }
+    if (mutation) {
+      pendingAction--;
+      document.body.setAttribute("aria-busy", String(pendingAction > 0));
+    }
   }
 };
 function installExtras() {

@@ -34,6 +34,15 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#sessionBadge").textContent === "Logged out",
   );
+  await page.locator('[data-view="fundingView"]').click();
+  await page.waitForFunction(() =>
+    document.querySelector("#fundingNeeded").textContent.includes("/ year"),
+  );
+  assert.ok(
+    (await page.locator("#fundingCosts tr").count()) > 0,
+    "funding costs render for logged-out visitors",
+  );
+  await page.locator('[data-view="authView"]').click();
   async function signup(p, name) {
     await p.locator("#signupEmail").fill(name + "@example.test");
     await p.locator("#signupNickname").fill(name);

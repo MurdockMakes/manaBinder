@@ -1,0 +1,38 @@
+{
+  "currency": "USD",
+  "updatedAt": "2026-11-09",
+  "period": { "start": "2027-01-01", "end": "2027-12-31" },
+  "sourceUrl": "https://github.com/MurdockMakes/manaBinder/commits/main/data/funding.json",
+  "note": "Every dollar received goes to the costs below. Any surplus carries into next year's budget and is reported here. Contributions are listed as totals by source; individual supporters are never named.",
+  "costs": [
+    {
+      "name": "Application server (2 vCPU, 4 GB)",
+      "provider": "VPS host",
+      "amountCents": 800,
+      "interval": "month",
+      "estimate": true
+    },
+    {
+      "name": "Domain name",
+      "provider": "Registrar",
+      "amountCents": 1500,
+      "interval": "year",
+      "estimate": true
+    },
+    {
+      "name": "Account email (verification and reset)",
+      "provider": "Email provider",
+      "amountCents": 100,
+      "interval": "month",
+      "estimate": true
+    },
+    {
+      "name": "Encrypted off-site backups",
+      "provider": "Object storage",
+      "amountCents": 100,
+      "interval": "month",
+      "estimate": true
+    }
+  ],
+  "contributions": []
+}
